@@ -1,0 +1,12 @@
+# Optional feature-time media, OCR, document, language and durable checkpoint dependencies.
+imageio-ffmpeg>=0.6,<1
+opencv-python>=4.12,<5
+scenedetect>=0.7,<1
+faster-whisper>=1.1,<2
+pypdf>=5,<7
+pytesseract>=0.3.13,<1
+rapidocr>=3.10,<4
+onnxruntime>=1.20,<2
+langdetect==1.0.9
+langgraph-checkpoint-sqlite>=3.1,<4
+langgraph-checkpoint-postgres>=3,<4

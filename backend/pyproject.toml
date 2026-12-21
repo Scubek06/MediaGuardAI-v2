@@ -1,0 +1,55 @@
+[project]
+name = "mediaguard-ai-backend"
+version = "0.1.0"
+description = "MediaGuard AI — Intelligent Media Rights & Audience Insights Platform Backend"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", ".."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "W"]
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_configs = true
+plugins = ["pydantic.mypy"]
+mypy_path = [".", ".."]
+packages = ["app"]
+
+[[tool.mypy.overrides]]
+module = [
+    "faster_whisper.*",
+    "pytesseract.*",
+    "sentence_transformers.*",
+    "transformers.*",
+    "scenedetect.*",
+    "imagehash.*",
+    "langdetect.*",
+    "reportlab.*",
+    "docx.*",
+    "fitz.*",
+    "cv2.*",
+    "pypdf.*",
+    "pgvector.*",
+]
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true

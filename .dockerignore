@@ -1,0 +1,16 @@
+**/.env*
+!.env.example
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.db
+**/*.sqlite*
+**/*.log
+.git
+storage
+.venv
+memory
+
+**/.local-demo

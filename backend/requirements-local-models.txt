@@ -1,0 +1,4 @@
+# Optional heavyweight local inference; intentionally excluded from the default Docker image.
+sentence-transformers>=5,<7
+transformers>=4.50,<6
+torch>=2.2,<3

@@ -1,0 +1,353 @@
+# MediaGuard AI — Configurable Provider Router (LLMGateway) Configuration
+# Cross-references: SRS Section 3.4, 5.1, 5.2, FR-G-01..FR-G-14, DL-007, DL-008
+#
+# Confidentiality policy (DL-007, FR-G-13):
+# - Hosted cloud providers default to allows_confidential: false and
+#   account_data_opt_out_verified: false until verified against current console terms (OI-9).
+# - Only local components and explicitly verified non-training tiers may process confidential=true data.
+
+settings:
+  default_timeout_seconds: 25
+  default_max_retries: 2
+  default_retry_backoff_seconds: 0.5
+  circuit_breaker_failure_threshold: 3
+  circuit_breaker_cooldown_seconds: 300
+  failover_budget_seconds: 10.0
+
+embedding_policy:
+  pinned_model: "BAAI/bge-m3"
+  embedding_dimension: 1024
+  max_input_tokens: 512
+  max_input_chars: 2048
+  l2_normalize: true
+  # Mandatory parity gate (IT-07 / FR-M5-08): remains false until parity >= 0.99 is verified
+  cross_host_embedding_failover: false
+  parity_threshold: 0.99
+
+capabilities:
+  video_understanding:
+    chain:
+      - name: gemini
+        provider_type: gemini
+        host: cloud_google_ai_studio
+        model: gemini-3.5-flash-lite
+        enabled: true
+        env_key: GEMINI_API_KEY
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: recurring_free_allowance
+        terms_verified_at: null
+        timeout_seconds: 30
+        max_retries: 2
+        rate_limits:
+          rpm: 10
+          rpd: 250
+          max_file_mb: 2048
+      - name: frames_vision_chain
+        provider_type: vision_frames
+        host: router_delegated
+        model: frames+transcript
+        enabled: true
+        env_key: null
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: recurring_free_allowance
+        terms_verified_at: null
+        timeout_seconds: 30
+        max_retries: 1
+        rate_limits: {}
+      - name: local_video
+        provider_type: local_video
+        host: localhost
+        model: ffmpeg+faster-whisper+ollama
+        enabled: true
+        env_key: null
+        allows_confidential: true
+        account_data_opt_out_verified: true
+        cost_tier: local_free
+        terms_verified_at: "2026-12-15"
+        timeout_seconds: 120
+        max_retries: 0
+        rate_limits: {}
+
+  speech_to_text:
+    chain:
+      - name: groq
+        provider_type: groq_stt
+        host: cloud_groq
+        model: whisper-large-v3-turbo
+        enabled: true
+        env_key: GROQ_API_KEY
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: recurring_free_allowance
+        terms_verified_at: null
+        timeout_seconds: 30
+        max_retries: 2
+        rate_limits:
+          rpm: 20
+          rpd: 2000
+          daily_audio_seconds: 28800
+          max_file_mb: 25
+      - name: deepgram
+        provider_type: deepgram_stt
+        host: cloud_deepgram
+        model: nova-3
+        enabled: true
+        env_key: DEEPGRAM_API_KEY
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: expiring_signup_credit
+        terms_verified_at: null
+        timeout_seconds: 30
+        max_retries: 2
+        rate_limits:
+          rpm: 30
+          daily_audio_seconds: 36000
+          max_file_mb: 100
+      - name: assemblyai
+        provider_type: assemblyai_stt
+        host: cloud_assemblyai
+        model: best
+        enabled: true
+        env_key: ASSEMBLYAI_API_KEY
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: expiring_signup_credit
+        terms_verified_at: null
+        timeout_seconds: 45
+        max_retries: 1
+        rate_limits:
+          rpm: 20
+          daily_audio_seconds: 36000
+          max_file_mb: 200
+      - name: local_faster_whisper
+        provider_type: local_faster_whisper
+        host: localhost
+        model: faster-whisper-base
+        enabled: true
+        env_key: null
+        allows_confidential: true
+        account_data_opt_out_verified: true
+        cost_tier: local_free
+        terms_verified_at: "2026-12-15"
+        timeout_seconds: 180
+        max_retries: 0
+        rate_limits: {}
+
+  text_generation:
+    chain:
+      - name: gemini
+        provider_type: gemini_text
+        host: cloud_google_ai_studio
+        model: gemini-3.5-flash-lite
+        enabled: true
+        env_key: GEMINI_API_KEY
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: recurring_free_allowance
+        terms_verified_at: null
+        timeout_seconds: 25
+        max_retries: 2
+        rate_limits:
+          rpm: 15
+          rpd: 1500
+          daily_tokens: 1000000
+      - name: groq
+        provider_type: openai_compatible
+        host: cloud_groq
+        base_url: https://api.groq.com/openai/v1
+        model: openai/gpt-oss-120b
+        enabled: true
+        env_key: GROQ_API_KEY
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: recurring_free_allowance
+        terms_verified_at: null
+        timeout_seconds: 20
+        max_retries: 2
+        rate_limits:
+          rpm: 30
+          rpd: 14400
+          daily_tokens: 500000
+      - name: openrouter
+        provider_type: openai_compatible
+        host: cloud_openrouter
+        base_url: https://openrouter.ai/api/v1
+        model: nvidia/nemotron-3.5-super-vl:free
+        enabled: true
+        env_key: OPENROUTER_API_KEY
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: recurring_free_allowance
+        terms_verified_at: null
+        timeout_seconds: 25
+        max_retries: 2
+        rate_limits:
+          rpm: 20
+          rpd: 50
+      - name: mistral
+        provider_type: openai_compatible
+        host: cloud_mistral
+        base_url: https://api.mistral.ai/v1
+        model: mistral-small-latest
+        enabled: true
+        env_key: MISTRAL_API_KEY
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: recurring_free_allowance
+        terms_verified_at: null
+        timeout_seconds: 25
+        max_retries: 2
+        rate_limits:
+          rpm: 30
+          rpd: 2000
+      - name: nvidia_nim
+        provider_type: openai_compatible
+        host: cloud_nvidia_nim
+        base_url: https://integrate.api.nvidia.com/v1
+        model: nvidia/nemotron-3.5-lightning-30b-a3b
+        enabled: true
+        env_key: NVIDIA_API_KEY
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: recurring_free_allowance
+        terms_verified_at: null
+        timeout_seconds: 25
+        max_retries: 2
+        rate_limits:
+          rpm: 40
+          rpd: 2000
+      - name: cloudflare_workers_ai
+        provider_type: cloudflare_llm
+        host: cloud_cloudflare
+        model: "@cf/meta/llama-3.1-8b-instruct"
+        enabled: true
+        env_key: CLOUDFLARE_API_TOKEN
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: recurring_free_allowance
+        terms_verified_at: null
+        timeout_seconds: 25
+        max_retries: 2
+        rate_limits:
+          daily_neurons: 10000
+      - name: local_ollama
+        provider_type: local_ollama
+        host: localhost
+        model: llama3.2:3b
+        enabled: true
+        env_key: null
+        allows_confidential: true
+        account_data_opt_out_verified: true
+        cost_tier: local_free
+        terms_verified_at: "2026-12-15"
+        timeout_seconds: 60
+        max_retries: 1
+        rate_limits: {}
+
+  embeddings:
+    chain:
+      - name: local_bge_m3
+        provider_type: local_bge_m3
+        host: localhost
+        model: BAAI/bge-m3
+        enabled: true
+        env_key: null
+        allows_confidential: true
+        account_data_opt_out_verified: true
+        cost_tier: local_free
+        terms_verified_at: "2026-12-15"
+        timeout_seconds: 30
+        max_retries: 0
+        rate_limits: {}
+      - name: cloudflare_workers_ai
+        provider_type: cloudflare_embed
+        host: cloud_cloudflare
+        model: "@cf/baai/bge-m3"
+        enabled: false
+        env_key: CLOUDFLARE_API_TOKEN
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: recurring_free_allowance
+        terms_verified_at: null
+        timeout_seconds: 20
+        max_retries: 2
+        rate_limits:
+          daily_neurons: 10000
+
+  document_ocr:
+    chain:
+      - name: local_tesseract
+        provider_type: local_tesseract
+        host: localhost
+        model: tesseract-ocr
+        enabled: true
+        env_key: null
+        allows_confidential: true
+        account_data_opt_out_verified: true
+        cost_tier: local_free
+        terms_verified_at: "2026-12-17"
+        timeout_seconds: 60
+        max_retries: 0
+        rate_limits: {}
+      - name: local_rapidocr
+        provider_type: local_rapidocr
+        host: localhost
+        model: RapidOCR-ONNX
+        enabled: true
+        env_key: null
+        allows_confidential: true
+        account_data_opt_out_verified: true
+        cost_tier: local_free
+        terms_verified_at: "2026-12-17"
+        timeout_seconds: 60
+        max_retries: 0
+        rate_limits: {}
+      - name: mistral_ocr
+        provider_type: mistral_ocr
+        host: cloud_mistral
+        model: mistral-ocr-latest
+        enabled: true
+        env_key: MISTRAL_API_KEY
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: recurring_free_allowance
+        terms_verified_at: null
+        timeout_seconds: 30
+        max_retries: 2
+        rate_limits:
+          rpm: 15
+          rpd: 500
+      - name: gemini_ocr
+        provider_type: gemini_ocr
+        host: cloud_google_ai_studio
+        model: gemini-3.5-flash-lite
+        enabled: true
+        env_key: GEMINI_API_KEY
+        allows_confidential: false
+        account_data_opt_out_verified: false
+        cost_tier: recurring_free_allowance
+        terms_verified_at: null
+        timeout_seconds: 30
+        max_retries: 1
+        rate_limits:
+          rpm: 10
+          rpd: 250
+
+  audience_data:
+    chain:
+      - name: youtube_data_api
+        provider_type: youtube_api
+        host: cloud_google_youtube
+        model: youtube-data-v3
+        enabled: true
+        env_key: YOUTUBE_API_KEY
+        allows_confidential: true
+        account_data_opt_out_verified: true
+        cost_tier: recurring_free_allowance
+        terms_verified_at: null
+        timeout_seconds: 20
+        max_retries: 2
+        rate_limits:
+          daily_units: 10000

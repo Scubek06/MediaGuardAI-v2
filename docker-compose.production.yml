@@ -1,0 +1,16 @@
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a unique URL-safe database password}
+  backend:
+    environment:
+      APP_ENV: production
+      DEBUG: "false"
+      AUTO_INIT_DB: "false"
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set a random JWT secret}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set the HTTPS application origin}
+    security_opt:
+      - no-new-privileges:true
+  frontend:
+    security_opt:
+      - no-new-privileges:true
